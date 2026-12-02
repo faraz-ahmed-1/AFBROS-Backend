@@ -279,7 +279,7 @@ const sendManagerDonationRequestEmail = async (request) => {
 };
 
 // ======================================================
-// DONOR: APPROVED
+// DONOR: APPROVED (CONFIRMATION EMAIL + PDF RECEIPT)
 // ======================================================
 
 const sendDonationApprovedEmail = async (donation) => {
@@ -299,73 +299,77 @@ const sendDonationApprovedEmail = async (donation) => {
 
     const filename = `AFBROS_Receipt_${receiptNumber}.pdf`;
 
-    console.log("PDF GENERATED:", {
-        filename,
-        bufferSize: receiptBuffer.length
-    });
+    const formattedDate = escapeHtml(
+        donation.donation_date || donation.transaction_date || "N/A"
+    );
+
+    const htmlBody = `
+        <div style="
+            font-family: Arial, sans-serif;
+            max-width: 560px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #dcebe2;
+            border-radius: 14px;
+            background: #ffffff;
+            color: #212529;
+        ">
+            <h2 style="margin-top: 0; color: #198754;">
+                Thank You for Your Donation!
+            </h2>
+
+            <p style="line-height: 1.6;">
+                Dear <strong>${escapeHtml(donation.full_name)}</strong>,
+            </p>
+
+            <p style="line-height: 1.6;">
+                Your donation has been successfully verified and approved by AFBROS.
+            </p>
+
+            <div style="
+                margin: 22px 0;
+                padding: 18px;
+                background: #f3f8f5;
+                border-left: 4px solid #198754;
+                border-radius: 10px;
+                line-height: 1.8;
+            ">
+                <strong>Receipt Number:</strong> ${receiptNumber}<br>
+                <strong>Donor Name:</strong> ${escapeHtml(donation.full_name)}<br>
+                ${
+                    donation.account_title
+                        ? `<strong>Account Title:</strong> ${escapeHtml(donation.account_title)}<br>`
+                        : ""
+                }
+                <strong>Amount:</strong> <span style="color: #198754; font-weight: bold;">Rs. ${formatAmount(donation.amount)}</span><br>
+                <strong>Transaction Date:</strong> ${formattedDate}
+            </div>
+
+            <p style="line-height: 1.6;">
+                Your donation has been added to the official AFBROS financial records.
+            </p>
+
+            <p style="line-height: 1.6;">
+                Please find your official PDF transaction receipt attached to this email.
+            </p>
+
+            <p style="line-height: 1.6;">
+                We sincerely appreciate your contribution.
+            </p>
+
+            <hr style="border: none; border-top: 1px solid #e6ebe8; margin: 24px 0;">
+
+            <small style="color: #849089; line-height: 1.5; display: block;">
+                AFBROS Finance Management System<br>
+                afbros@nexvertex.dev
+            </small>
+        </div>
+    `;
 
     return sendEmail({
         to: donation.email,
-        subject: "Your AFBROS Donation Has Been Approved",
-        html: `
-            <div style="
-                font-family:Arial,sans-serif;
-                max-width:560px;
-                margin:auto;
-                padding:30px;
-                border:1px solid #dcebe2;
-                border-radius:14px;
-            ">
-                <h2 style="color:#198754;">
-                    Thank You for Your Donation!
-                </h2>
-
-                <p>
-                    Dear ${escapeHtml(donation.full_name)},
-                </p>
-
-                <p>
-                    Your donation has been successfully verified and approved by AFBROS.
-                </p>
-
-                <div style="
-                    padding:18px;
-                    background:#f3f8f5;
-                    border-radius:10px;
-                ">
-                    <strong>Amount:</strong>
-                    Rs. ${formatAmount(donation.amount)}
-                    <br><br>
-
-                    <strong>Transaction Date:</strong>
-                    ${escapeHtml(donation.donation_date || donation.transaction_date)}
-                    <br><br>
-
-                    <strong>Receipt Number:</strong>
-                    ${receiptNumber}
-                </div>
-
-                <p>
-                    Your donation has been added to the official AFBROS financial records.
-                </p>
-
-                <p>
-                    Please find your official PDF transaction receipt attached to this email.
-                </p>
-
-                <p>
-                    We sincerely appreciate your contribution.
-                </p>
-
-                <hr>
-
-                <small style="color:#849089;">
-                    AFBROS Finance Management System
-                    <br>
-                    afbros@nexvertex.dev
-                </small>
-            </div>
-        `,
+        subject: `AFBROS Donation Approved - Receipt ${receiptNumber}`,
+        html: htmlBody,
         attachments: [
             {
                 filename,
@@ -375,6 +379,7 @@ const sendDonationApprovedEmail = async (donation) => {
         ]
     });
 };
+
 
 // ======================================================
 // DONOR: REJECTED
