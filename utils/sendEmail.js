@@ -1,5 +1,5 @@
 const { Resend } = require("resend");
-const generateDonationReceipt = require("./generateDonationReceipt");
+const generateDonationReceipt = require("./generateDonationReciept");
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
