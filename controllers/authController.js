@@ -11,8 +11,13 @@ const login = (req, res) => {
     db.query(sql, [username], async (err, result) => {
 
         if (err) {
-            return res.status(500).json(err);
+            console.error("DB Query Error:", err.code, err.sqlMessage || err.message);
+            return res.status(500).json({
+                code: err.code,
+                message: err.sqlMessage || err.message
+            });
         }
+
 
         if (result.length === 0) {
             return res.status(401).json({
